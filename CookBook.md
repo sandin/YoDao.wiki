@@ -85,7 +85,8 @@ public class User {
 }
 ```
 
-NOTE：因为android没有 `Java Persistence` ( `javax.annotation` ) 包, 使用Yodao提供和其一模一样的 `API` , 因此写法完全兼容 `JPA` .
+NOTE：因为android没有 `Java Persistence` ( `javax.annotation` ) 包, 所以Yodao提供和其一模一样的 `API` , 因此写法完全兼容 `JPA` .
+
 NOTE: model的字段命名规则应该遵循驼峰形式，而setter和getter方法 **必须** 遵循驼峰形式，例如字段名为 `userName` 或 `user_name` ，那么getter方法必须为 `getUserName()` , setter方法也必须为 `setUserName()` 。  
 
 Step 2. 编写你的DAO，默认可以直接写成接口( `interface` ).
