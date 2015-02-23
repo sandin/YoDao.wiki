@@ -1,4 +1,4 @@
 Welcome to the YoDao wiki!
 
-[CookBook](/CookBook)
-[CookBook](/YoDao API)
+1. [CookBook](/sandin/YoDao/wiki/CookBook)
+2. [API](/sandin/YoDao/wiki/API)
