@@ -116,10 +116,11 @@ public interface UserDao extends YoDao<User> {
 然后里面写的方法名使用类似于 `Spring Data JPA` 的形式（http://projects.spring.io/spring-data-jpa/).
 
 例如:
- `findOneByName(Sring name)` 等同于 `select from user where name = ?`
- `findOneByNameAndAge(String name, int age)` 等同于 `select from user where name = ? and age = ?`
- `findOneByNameOrderByAge(Sring name)` 等同于 `select from user where name = ? order by age`
- `findOneByNameGroupByName(Sring name)` 等同于 `select from user where name = ? group by name`
+
+1. `findOneByName(Sring name)` 等同于 `select from user where name = ?`
+2. `findOneByNameAndAge(String name, int age)` 等同于 `select from user where name = ? and age = ?`
+3. `findOneByNameOrderByAge(Sring name)` 等同于 `select from user where name = ? order by age`
+4. `findOneByNameGroupByName(Sring name)` 等同于 `select from user where name = ? group by name`
 
 字段名必须和实体类的字段名一致（并使用驼峰形式），这样Yodao就会帮你去写实现的方法。
 
