@@ -12,7 +12,7 @@ NOTE：如果eclipse里面没有 `Annotation Processing` 则需要安装官方�
 
 ## 使用说明
 
-1. 编写你的实体类(Model), 并使用类似 JPA( `Java Persistence API` ) 的形式写注解来映射表结构.
+Step 1. 编写你的实体类(Model), 并使用类似 JPA( `Java Persistence API` ) 的形式写注解来映射表结构.
 
 ```java
 package com.yoda.yodao.test.model;
@@ -88,7 +88,7 @@ public class User {
 NOTE：因为android没有 `Java Persistence` ( `javax.annotation` ) 包, 使用Yodao提供和其一模一样的 `API` , 因此写法完全兼容 `JPA` .
 NOTE: model的字段命名规则应该遵循驼峰形式，而setter和getter方法 **必须** 遵循驼峰形式，例如字段名为 `userName` 或 `user_name` ，那么getter方法必须为 `getUserName()` , setter方法也必须为 `setUserName()` 。  
 
-2. 编写你的DAO，默认可以直接写成接口( `interface` ).
+Step 2. 编写你的DAO，默认可以直接写成接口( `interface` ).
 
 ```java
 package com.yoda.yodao.test.dao;
@@ -123,7 +123,7 @@ public interface UserDao extends YoDao<User> {
 
 字段名必须和实体类的字段名一致（并使用驼峰形式），这样Yodao就会帮你去写实现的方法。
 
-3. 实例化Dao，因为Dao的实现类是由Yodao自动生成的，你可以直接使用 `new UserDaoImpl()` 来实例化，但推荐使用Yodao提供的工厂类来实例化，传入你写的Dao即可。
+Step 3. 实例化Dao，因为Dao的实现类是由Yodao自动生成的，你可以直接使用 `new UserDaoImpl()` 来实例化，但推荐使用Yodao提供的工厂类来实例化，传入你写的Dao即可。
 
 ```java
 SQLiteOpenHelper openHelper = MyDatabase.getInstance(this).getOpenHelper();
