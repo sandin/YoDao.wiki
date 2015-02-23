@@ -2,7 +2,7 @@
 
 ## 安装说明
 
-设置和butterKnife设置一样，可参考 http://jakewharton.github.io/butterknife/ide-eclipse.html .
+安装的方法和butterKnife设置一样，可参考 http://jakewharton.github.io/butterknife/ide-eclipse.html .
 
 1. 将 `yodao.jar` 加入项目的 `libs` 目录下。
 2. 在 `eclipse` 中的项目设置(Properties)里设置 `Java Compiler` - `Annotation Processing` - `Enable project specific settings` 勾上。
