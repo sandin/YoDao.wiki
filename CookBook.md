@@ -2,8 +2,13 @@
 
 ## 安装说明
 
+设置和butterKnife设置一样，可参考 http://jakewharton.github.io/butterknife/ide-eclipse.html .
+
 1. 将 `yodao.jar` 加入项目的 `libs` 目录下。
-2. 在 `eclipse` 中的项目设置(Properties)里设置 `Java Compiler` - `Annotation Processing` - `Enable project specific settings` 勾上，然后在 `Java Compiler` - `Annotation Processing` - `Factory Path` - `Enable project specific settings` 勾上，然后点击 `Add JARs..` 选择 `libs` 目录下的 `yodao.jar` . (如果eclipse里面没有 `Annotation Processing` 则需要安装官方插件 `Eclipse Java Development Tools` ), 以上设置和butterKnife设置一样，可参考 http://jakewharton.github.io/butterknife/ide-eclipse.html .
+2. 在 `eclipse` 中的项目设置(Properties)里设置 `Java Compiler` - `Annotation Processing` - `Enable project specific settings` 勾上。
+3. 在 `Java Compiler` - `Annotation Processing` - `Factory Path` - `Enable project specific settings` 勾上，然后点击 `Add JARs..` 选择 `libs` 目录下的 `yodao.jar` . 
+
+NOTE：如果eclipse里面没有 `Annotation Processing` 则需要安装官方插件 `Eclipse Java Development Tools` )
 
 ## 使用说明
 
