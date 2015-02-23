@@ -124,10 +124,32 @@ public interface UserDao extends YoDao<User> {
 
 字段名必须和实体类的字段名一致（并使用驼峰形式），这样Yodao就会帮你去写实现的方法。
 
-Step 3. 实例化Dao，因为Dao的实现类是由Yodao自动生成的，你可以直接使用 `new UserDaoImpl()` 来实例化，但推荐使用Yodao提供的工厂类来实例化，传入你写的Dao即可。
+Step 3. 建表, 使用DaoFactory提供的建表回调方法，在建表的时候自动建立所映射的所有表。
 
 ```java
-SQLiteOpenHelper openHelper = MyDatabase.getInstance(this).getOpenHelper();
+    private class MySQLiteOpenHelper extends SQLiteOpenHelper {
+
+        public MySQLiteOpenHelper(Context context) {
+            super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        }
+
+        @Override
+        public void onCreate(SQLiteDatabase db) {
+            DaoFactory.onCreateTable(db);
+        }
+
+        @Override
+        public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+            DaoFactory.onUpgradeTable(db, oldVersion, newVersion);
+            onCreate(db);
+        }
+    }
+```
+
+
+Step 4. 实例化Dao，因为Dao的实现类是由Yodao自动生成的，你可以直接使用 `new UserDaoImpl()` 来实例化，但推荐使用Yodao提供的工厂类来实例化，传入你写的Dao即可。
+
+```java
 UserDao userDao = DaoFactory.create(UserDao.class, openHelper);
 ```
 
