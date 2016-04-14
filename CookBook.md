@@ -1,157 +1,144 @@
 # YoDao Cookbook
-
-## 安装说明
-
-安装的方法和butterKnife设置一样，可参考 http://jakewharton.github.io/butterknife/ide-eclipse.html .
-
-1. 将 `yodao.jar` 加入项目的 `libs` 目录下。
-2. 在 `eclipse` 中的项目设置(Properties)里设置 `Java Compiler` - `Annotation Processing` - `Enable project specific settings` 勾上。
-3. 在 `Java Compiler` - `Annotation Processing` - `Factory Path` - `Enable project specific settings` 勾上，然后点击 `Add JARs..` 选择 `libs` 目录下的 `yodao.jar` . 
-
-NOTE：如果eclipse里面没有 `Annotation Processing` 则需要安装官方插件 `Eclipse Java Development Tools` )
-
 ## 使用说明
 
-Step 1. 编写你的实体类(Model), 并使用类似 JPA( `Java Persistence API` ) 的形式写注解来映射表结构.
+基本使用是和dagger一样，这里仅描述android studio的使用方式：
 
-```java
-package com.yoda.yodao.test.model;
+### 1. 修改gradle配置
 
+在 `build.gradle` 文件加入一下配置：
+
+```groovy
+apply plugin: 'com.neenbedankt.android-apt'
+
+// ...
+
+buildscript {
+	dependencies {
+    	classpath 'com.neenbedankt.gradle.plugins:android-apt:1.8'
+	}
+}
+
+repositories {
+    jcenter()
+    maven { url 'https://dl.bintray.com/sandin/maven/' }
+}
+
+dependencies {
+	compile 'com.lds:yodao:0.2.1'
+  	apt 'com.lds:yodao-compiler:0.2.1'
+}
+```
+
+NOTE: 目前使用bintray的maven源，以后将上传jcenter
+
+### 2. JavaBean增加注解
+
+```Java
 import com.yoda.yodao.annotation.Column;
-import com.yoda.yodao.annotation.Entity;
 import com.yoda.yodao.annotation.GeneratedValue;
 import com.yoda.yodao.annotation.GenerationType;
 import com.yoda.yodao.annotation.Id;
-import com.yoda.yodao.annotation.Table;
 
 @Entity
-@Table(name = "sys_user")
-public class User {
+@Table(name="user")
+public class User implements Serializable {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
-	private long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private long id;
 
-	@Column(name = "name")
-	private String name;
+    @Column
+    private String name;
 
-	@Column(name = "age")
-	private long age;
+    @Column(name = "age")
+    private int age;
 
-	private String privateField;
-
-	public User() {
-
-	}
-
-	public long getId() {
-		return id;
-	}
-
-	public void setId(long id) {
-		this.id = id;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
-	public long getAge() {
-		return age;
-	}
-
-	public void setAge(long age) {
-		this.age = age;
-	}
-
-	public String getPrivateField() {
-		return privateField;
-	}
-
-	public void setPrivateField(String privateField) {
-		this.privateField = privateField;
-	}
-
-	@Override
-	public String toString() {
-		return "User [id=" + id + ", name=" + name + ", age=" + age
-				+ ", privateField=" + privateField + "]";
-	}
-
-}
-```
-
-NOTE：因为android没有 `Java Persistence` ( `javax.annotation` ) 包, 所以Yodao提供和其一模一样的 `API` , 因此写法完全兼容 `JPA` .
-
-NOTE: model的字段命名规则应该遵循驼峰形式，而setter和getter方法 **必须** 遵循驼峰形式，例如字段名为 `userName` 或 `user_name` ，那么getter方法必须为 `getUserName()` , setter方法也必须为 `setUserName()` 。  
-
-Step 2. 编写你的DAO，默认可以直接写成接口( `interface` ).
-
-```java
-package com.yoda.yodao.test.dao;
-
-import java.util.List;
-
-import com.yoda.yodao.YoDao;
-import com.yoda.yodao.annotation.Repository;
-import com.yoda.yodao.test.model.User;
-
-@Repository
-public interface UserDao extends YoDao<User> {
-	
-	List<User> findByNameAndAgeOrderByAge(String name, int age);
-
-	User findOneByNameGroupByNameOrderByAge(String name);
-	
-	int deleteByName(String name);
-
-}
-```
-
-首先，你必须用 `Repository` 标记，YoDao才会帮你生成这个Dao的实现类，例如 `com.yoda.yodao.test.UserDao` 的实现类会被放置在  `com.yoda.yodao.test.dao.impl` 包下 , 并命名为 `UserDaoImpl.java` . (源码会生成在 `.apt_generated` 目录中）
-
-然后里面写的方法名使用类似于 `Spring Data JPA` 的形式（http://projects.spring.io/spring-data-jpa/).
-
-例如:
-
-1. `findOneByName(Sring name)` 等同于 `select from user where name = ?`
-2. `findOneByNameAndAge(String name, int age)` 等同于 `select from user where name = ? and age = ?`
-3. `findOneByNameOrderByAge(Sring name)` 等同于 `select from user where name = ? order by age`
-4. `findOneByNameGroupByName(Sring name)` 等同于 `select from user where name = ? group by name`
-
-字段名必须和实体类的字段名一致（并使用驼峰形式），这样Yodao就会帮你去写实现的方法。
-
-Step 3. 建表, 使用DaoFactory提供的建表回调方法，在建表的时候自动建立所映射的所有表。
-
-```java
-    private class MySQLiteOpenHelper extends SQLiteOpenHelper {
-
-        public MySQLiteOpenHelper(Context context) {
-            super(context, DATABASE_NAME, null, DATABASE_VERSION);
-        }
-
-        @Override
-        public void onCreate(SQLiteDatabase db) {
-            DaoFactory.onCreateTable(db);
-        }
-
-        @Override
-        public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-            DaoFactory.onUpgradeTable(db, oldVersion, newVersion);
-            onCreate(db);
-        }
+    public User() {
     }
+
+  	// Getter & Setter
+    // ...
+}
 ```
 
+这里使用的注解和JPA一模一样，只是应该android里面没有 `javax.persistence `包，所以所有的注解都放置在 `com.yoda.yodao.annotation` 包下，但注解类是一样的，因此和是用了JPA标准的实体类是完全兼容的。
 
-Step 4. 实例化Dao，因为Dao的实现类是由Yodao自动生成的，你可以直接使用 `new UserDaoImpl()` 来实例化，但推荐使用Yodao提供的工厂类来实例化，传入你写的Dao即可。
+这里注意Getter&Setter方法的命令必须完全遵循POJO的命名规范，否则会编译不过。
+
+### 3. DAO的定义
+
+这里设计和Spring Data JPA框架一样，只要定义个 `interface` ，并继承 `YoDao` 即完成了Dao的工作，框架会根据这个接口的定义自动生成实现类的代码。
+
+例如：
+
+```Java
+public interface UserDao extends YoDao<User, Long> {
+
+    User findOneByName(String name);
+
+    List<User> findListByNameAndAge(String name, int age);
+
+    List<User> findListOrderByAge();
+
+    List<User> findListOrderByAgeDesc();
+    
+    long countByAge(int age);
+
+}
+```
+
+YoDao的两个泛型：
+
+1. T，映射的实体类
+2. ID，主键PK的类
+
+
+
+### 4. 在数据库里建表
+
+框架已经将所有实体对应的table的建表SQL都生成了，只需要在建表的时候调用：
 
 ```java
-UserDao userDao = DaoFactory.create(UserDao.class, openHelper);
+public class MySQLiteOpenHelper 
+			extends android.database.sqlite.SQLiteOpenHelper {
+  
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        DaoFactory.create(HairDao.class, null).onCreateTable(db);
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        DaoFactory.create(HairDao.class, null).onUpgradeTable(db, oldVersion, newVersion);
+        onCreate(db);
+    }
+    
+}
 ```
 
-这样你就可以直接使用你写在DAO里面的方法，以及 `YoDao` 的 API。
+在修改实体类以后（如增加字段），只需要重新build一下，重建表的时候表的数据结构就会变化。
+
+ 
+
+### 5. 使用你的Dao
+
+```Java
+UserDao userDao = DaoFactory.create(UserDao.class, mSQLiteOpenHelper);
+
+// insert
+User user = new User();
+user.setName("Jack");
+user.setAge(23);
+userDao.save(user);
+
+// update
+user.setName("New Name");
+userDao.update(user);
+
+// query
+List<User> users = userDao.findAll();
+user = userDao.findOne(user.getId());
+
+// delete
+userDao.delete(user); 
+```
